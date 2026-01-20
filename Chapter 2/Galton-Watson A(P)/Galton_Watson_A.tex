@@ -1,0 +1,463 @@
+\documentclass[11pt]{article}
+
+% ---------- Packages ----------
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{caption} 
+\usepackage{float}
+
+\geometry{margin=1in}
+
+% ---------- Title ----------
+\title{A Basic \LaTeX\ Article}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+ 
+\begin{abstract}
+    \noindent
+Abstract
+\end{abstract}
+
+\section{Introduction}
+
+The Galton--Watson process is a discrete-time, discrete-space Markov chain.
+It is a stochastic model in which every member of a population independently
+either replicates or dies at each generational increment; by these rules, the population
+fluctuates over the course of its lifetime. Originally formulated by
+Francis Galton and Henry Watson in the late 19th centuary, it stands as one of our most 
+fundamental models of stochastic branching. 
+
+Let $Z_n$ denote the population census at generation $n$.
+In the standard case, there is a single initial individual,
+\[
+Z_0 = 1.
+\]
+At the passage to each successive generation $n$, all $Z_{n-1}$ existing individuals
+independently
+
+\begin{itemize}
+    \item \textbf{replicate} with probability $p$, or
+    \item \textbf{die} with the remaining
+likelihood $1 - p$.
+\end{itemize}
+    
+\noindent
+This is the \textit{simple} Galton Watson process. It is also possible to define the process as having potentially multiple 
+offspring per individual, but here we focus on the classic binary case.
+
+
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{pictures/simpleGWvis.png}
+    \caption*{Realisation of the simple Galton-Watson process with $p=0.58$.}
+    \label{fig:example}
+\end{figure}
+
+
+
+
+\noindent
+Generally, the expected value of a discrete random variable $X$ is defined by
+\[
+\mathbb{E}(X) = \sum_k \mathbb{P}(X = x_k)\, x_k,
+\]
+the sum over all possible states $x_k$ in product with their probability of realisation.
+
+Hence, after one generation (with $Z_0 = 1$), we have
+\[
+\mathbb{E}(Z_1)
+= \mathbb{P}(Z_1 = 2)\cdot 2 + \mathbb{P}(Z_1 = 0)\cdot 0.
+\]
+Replication occurs with probability $p$, resulting in two offspring. So this simplifies to
+\[
+\mathbb{E}(Z_1) = 2p.
+\]
+
+\noindent
+By the following argument, we can compute the expected population size
+at generation $n$: $\mathbb{E}(Z_n)$.
+
+If we know the value of $Z_n$, then the conditional expectation of the next
+generation is
+\[
+\mathbb{E}(Z_{n+1} \mid Z_n)
+= \sum_{i=1}^{Z_n} \mathbb{E}(Z_1)
+= 2p\, Z_n.
+\]
+More generally, if we do not know $Z_n$, the tower property of conditional expectation gives
+\[
+\mathbb{E}(Z_{n+1})
+= \mathbb{E}\bigl( \mathbb{E}(Z_{n+1} \mid Z_n) \bigr)
+= \mathbb{E}(2p\, Z_n)
+= 2p\, \mathbb{E}(Z_n).
+\]
+
+\noindent
+Hence,
+\[
+\mathbb{E}(Z_2) = 2p\, \mathbb{E}(Z_1) = (2p)^2,
+\]
+\[
+\mathbb{E}(Z_3) = 2p\, \mathbb{E}(Z_2) = (2p)^3,
+\]
+so, induction gives
+\[
+\mathbb{E}(Z_n) = (2p)^n.
+\]
+
+
+
+
+
+\noindent
+From this result, we observe the standard behaviour of branching processes:
+\begin{itemize}
+    \item If $2p > 1$, then $\mathbb{E}(Z_n)$ grows geometrically with $n$.
+    In this case, the branching process is said to be \emph{supercritical}.
+    \item If $2p < 1$, then $\mathbb{E}(Z_n)$ decays geometrically with $n$,
+    and the branching process is \emph{subcritical}.
+\end{itemize}
+
+% INCLUDE SIMULATION GW process in sub and supercrit banching
+
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{pictures/subGWvis.png}
+    \caption*{Subcritical Galton-Watson realisation with $p=0.47$.}
+\end{figure}
+
+
+\noindent
+When $2p = 1$ (that is, $p = 0.5$), the Galton--Watson process is said to be
+\emph{critical}. And in this case, the expectation remains constant:
+\[
+\mathbb{E}(Z_n) = 1^n = 1 \qquad \text{for all } n.
+\]
+
+\noindent
+However, this does \emph{not} imply that the population survives forever.
+Although the expectation remains positive for all finite generations,
+ultimate extinction is certain. The process will eventually fixate at 0, althouth the expected 
+time taken for this to occur is infinite.
+
+This is a curious mathematical result...
+
+Intuitivlely, it can be understood by the fact that the total lifetime, $T$, of this critical 
+branching process is distributed according to a power law.
+
+% INCLUDE SIMULATION OF POWER LAW DISTRIBUTION
+
+For such power law distributed variables there is a modestly high chance of extraordinary large realisations. 
+When you compute a sample mean of a power law distributed variable, the more samples you compute, the larger the mean. 
+It never converges because the occurance of exceedingly large values pushes the normalised sum higher and higher. 
+
+But aside from this intuative understanding, we will now take an aside to see how the curious result can be demonstrated; that
+the a critical Galton Watson process experiences certain extinction yet infinite expected lifetime. 
+
+
+\subsection*{Certainty of extinction and expected lifetime for critical branching}
+
+We will fistly derive that extinction is certain in the critical case, then we will go on to demonstrtate that the
+expected lifetime of such a process in infinite. 
+
+
+
+
+
+
+
+\subsubsection*{Certainty of extinction}
+
+
+We will see that $u_n$, the probability of extinction by generation $n$, can be computed
+using the probability generating function. And it will follow that the probability of ultimate 
+extinction will be 1 in both critical and sub-critical branching. $S_n$ will denote the survival probability,
+the liklihood of non-extinction at generation $n$; also, $S_n = 1-u_n$.
+
+
+
+
+
+The probability generating function is defined by
+\[
+\phi(s) = \mathbb{E}(s^{X}),
+\]
+for a discrete random variable $X$.
+
+In our case, the offspring distribution is given by $X = Z_1$, and hence
+\[
+\phi(s) = \mathbb{E}(s^{Z_1}) = p s^2 + (1-p).
+\]
+
+
+\noindent
+For the Galton--Watson processes
+\[
+u_{n+1} = \phi(u_n),
+\]
+where $u_n$ denotes the probability of extinction by generation $n$.
+
+This relationship can be understood intuitively by considering the fate of the
+population after the first generation.
+
+\begin{itemize}
+    \item If the process dies in its first step, then extinction has already
+    occurred. In this case, the probability of extinction by any generation is
+    equal to $1$. This event occurs with probability $1-p$.
+    \item If the process replicates in its first step, then the population
+    reaches generation $1$ with two individuals. Extinction by generation $n+1$
+    then requires both of these lineages to become extinct by generation $n$.
+\end{itemize}
+
+Combining these cases yields the recursion
+\[
+u_{n+1} = (1-p) + p\, u_n^2 = \phi(u_n).
+\]
+
+
+
+
+
+% ///////////////
+
+
+The probability that all ancestors of a given lineage have died out by
+generation $n$ is $u_n$. If the process replicates in the first step, then
+both resulting lineages must die out by generation $n$ in order for extinction
+to occur. Each lineage becomes extinct independently with probability $u_n$.
+Thus, extinction occurs with probability $u_n^2$ in this case.
+
+Replication occurs with probability $p$, while extinction at the first step
+occurs with probability $1-p$. Hence,
+\[
+u_{n+1} = p u_n^2 + (1-p).
+\tag{1}
+\]
+
+We are interested in computing
+\[
+\mathbb{E}(T) = \sum_{n=0}^{\infty} S_n,
+\]
+where
+\[
+S_n = \mathbb{P}(Z_n > 0)
+\]
+is the survival probability at generation $n$. Since $u_n$ is the probability
+of extinction by generation $n$, we have
+\[
+u_n = 1 - S_n.
+\]
+
+Substituting $u_n = 1 - S_n$ into equation (1), we obtain
+\[
+1 - S_{n+1} = p (1 - S_n)^2 + (1 - p).
+\]
+Expanding and simplifying gives
+\[
+S_{n+1}
+= 2p S_n - p S_n^2.
+\]
+
+To find steady-state solutions, let
+\[
+S_{n+1} = S_n = S_\infty.
+\]
+Then $S_\infty$ satisfies
+\[
+S_\infty = 2p S_\infty - p S_\infty^2,
+\]
+or equivalently,
+\[
+p S_\infty^2 + (1 - 2p) S_\infty = 0.
+\]
+Factoring yields
+\[
+S_\infty \bigl( S_\infty + 1 - 2p \bigr) = 0.
+\]
+
+Thus, there are two steady-state solutions for the survival probability.
+
+
+
+\subsubsection*{Expected lifetime}
+
+
+We are interested in $\mathbb{E}(T)$ when $p = 0.5$, where $T$ denotes the
+\emph{extinction time} or the number of generations that the Galton Watson process survives. This is a measure of how many generations the process
+survives and is defined as
+\[
+T = \inf \{ n : Z_n = 0 \}.
+\]
+that is, the smallest generation index $n$ at which the population is no longer positive.
+The process continues over generations
+\[
+0, 1, 2, \dots, T-1,
+\]
+then fixates to 0, surviving for $T$ generations in total.
+
+To compute the expected time to extinction, we can entertain the following representation.
+
+\[
+T = \sum_{n=0}^{\infty} \mathbf{1}_{\{ T > n \}},
+\]
+where $\mathbf{1}_{\{\dots\}}$ is the indicator function, eveluated
+
+
+\begin{align*}
+    \mathbf{1}_{\{ \text{true}\}} &= 1 \\
+    \mathbf{1}_{\{ \text{false}\}} &= 0
+\end{align*}
+
+
+
+\noindent
+The sum involving the indicator function $\mathbf{1}_{\{T>n\}}$ counts one unit
+for every generation in which the process is alive.
+
+For example, if $T = 5$, then
+\[
+\mathbf{1}_{\{T>n\}} = 1 + 1 + 1 + 1 + 1 + 0 + 0 + \cdots .
+\]
+
+\noindent
+Then, to compute the expected value of $T$,
+\[
+\mathbb{E}(T)
+= \mathbb{E}\!\left( \sum_{n=0}^{\infty} \mathbf{1}_{\{T>n\} } \right)
+= \sum_{n=0}^{\infty} \mathbb{E}\!\left( \mathbf{1}_{\{T>n\}} \right),
+\]
+And given
+\[
+\mathbf{1}_{\{T>n\}} =
+\begin{cases} 
+1, & \text{if } T>n, \quad(\text{alive at } n) \\
+0, & \text{otherwise},
+\end{cases}
+\]
+with
+\[
+\mathbb{E}\!\left( \mathbf{1}_{\{T>n\}} \right)
+= \mathbb{P}(T>n).
+\]
+\noindent
+$T>n$ is equivalent to $Z_n>0$; the process is still
+alive at generation $n$. Therefore,
+\[
+\mathbb{E}(T)
+= \sum_{n=0}^{\infty} \mathbb{P}(Z_n>0).
+\]
+
+\noindent
+Let $S_n = \mathbb{P}(Z_n>0)$ be the \emph{survival probability} at step $n$. Then,
+\[
+\mathbb{E}(T) = \sum_{n=0}^{\infty} S_n.
+\]
+
+
+
+
+
+
+
+
+
+\section{stuff at end of extinction time}
+
+
+
+% /////////
+
+The differential equation
+\[
+\frac{dS(n)}{dn} = -\tfrac{1}{2} S(n)^2
+\]
+has the general solution
+\[
+S(n) = \frac{2}{n + C},
+\]
+where $C$ is a constant of integration.
+
+This asymptotic analysis is valid only in the limit as $n \to \infty$.
+In this limit, the constant $C$ becomes negligible compared to $n$.
+Hence,
+\[
+S_n \sim \frac{2}{n}
+\qquad \text{as } n \to \infty.
+\]
+
+Therefore, the expected extinction time satisfies
+\[
+\mathbb{E}(T)
+= \sum_{n=0}^{\infty} S_n
+\sim \sum_{n=1}^{\infty} \frac{2}{n}.
+\]
+
+This sum is asymptotically proportional to the harmonic series, which is
+well known to diverge. Consequently, in the critical case $p = \tfrac{1}{2}$,
+we conclude that
+\[
+\mathbb{E}(T) = \infty.
+\]
+
+
+
+\section*{Limiting Conditional Mean}
+
+We now consider the limiting behaviour of the survival probability $S_n$.
+
+We know that when $p \le \tfrac{1}{2}$, corresponding to the subcritical and
+critical cases, we have
+\[
+S_n \to 0 \qquad \text{as } n \to \infty.
+\]
+
+Recall the recursion
+\[
+S_{n+1} = 2p\, S_n - p\, S_n^2.
+\]
+Because $S_n \to 0$, the quadratic term $p S_n^2$ diminishes faster than the
+linear term. Consequently, for large $n$ the recursion is well approximated by
+\[
+S_{n+1} \sim 2p\, S_n.
+\]
+
+Iterating this approximation yields
+\[
+S_n \sim A(p)\,(2p)^n,
+\]
+where the constant $A(p)$ captures the cumulative effect of the quadratic term
+before it becomes negligible.
+
+In other words,
+\[
+\lim_{n \to \infty} \frac{S_n}{(2p)^n} = A(p).
+\]
+
+
+
+
+
+
+\section{Gemini improvements}
+
+
+
+
+
+
+
+
+
+
+\end{document}
